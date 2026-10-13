@@ -7,14 +7,14 @@
 ![Neovim Config](https://img.shields.io/badge/Neovim-NvChad-blueviolet?style=for-the-badge&logo=neovim&logoColor=green)
 ![Usecase](https://img.shields.io/badge/Usecase-Server%20%26%20Personal-blue?style=for-the-badge&logo=linux&logoColor=white)
 
-⚙️ A modular dotfiles & setup script for Ubunut & Ubuntu Linux — crafted for both penetration testing and personal use.
+⚙️ A modular dotfiles & setup script for Ubuntu & Debian Linux — crafted for both penetration testing and personal use.
 
 ---
-🐟 Note: This setup is for fish shell config so make sure you're confortable using fish shell.
+🐟 Note: This setup is for fish shell config so make sure you're comfortable using fish shell.
 
 ---
 
-This repository contains configuration files (dotfiles) and a setup script tailored for a powerful and lightweight Ubuntu and Ubuntu based Linux environment. Whether you're building a system for **pentesting**, **development**, or **daily use**, SynthArch gets you up and running fast with:
+This repository contains configuration files (dotfiles) and a setup script tailored for a powerful and lightweight Ubuntu and Ubuntu-based Linux environment. Whether you're building a system for **pentesting**, **development**, or **daily use**, SynthArch gets you up and running fast with:
 
 - ⚡ Fast Fish Shell setup
 - 🧠 Neovim (NvChad) as IDE
@@ -25,26 +25,25 @@ This repository contains configuration files (dotfiles) and a setup script tailo
 Contents
 --------
 
-- **.config/**: Contains configuration files for various applications.
-- **.local/share/konsole/**: Holds profiles and settings for the Konsole terminal emulator.
-- **script.sh**: A shell script to automate the setup or configuration process.
+- **.config/**: Contains configuration files for Fish, Fastfetch, and Starship.
+- **script.sh**: A shell script to automate the setup and configuration process.
 
 Usage
 -----
 
 1. **Clone the Repository**:
 
-    git clone <https://github.com/SYN606/dotfiles.git> -b ubuntu
+    git clone https://github.com/SYN606/syntharch-dotfiles.git -b ubuntu
 
-3. **Navigate to the Directory**:
+2. **Navigate to the Directory**:
 
-    cd dotfiles
+    cd syntharch-dotfiles
 
-5. **Make the Script Executable**:
+3. **Make the Script Executable**:
 
     chmod +x script.sh
 
-7. **Run the Script**:
+4. **Run the Script**:
 
     bash script.sh
 

@@ -24,7 +24,6 @@ export DEBIAN_FRONTEND=noninteractive
 APT_FLAGS="-yqq"
 
 # ========== BANNER ==========
-clear
 
 echo -e "${BLUE}"
 cat <<'EOF'
@@ -65,6 +64,12 @@ APT_PACKAGES=(
     rsync
     fonts-firacode
     build-essential
+    python3
+    python3-venv
+    python3-pip
+    fzf
+    psmisc
+    procps
 )
 
 NVIM_CONFIG_REPO="https://github.com/NvChad/starter"
@@ -115,8 +120,24 @@ system_update() {
 
 install_packages() {
     log_step "Installing required packages..."
-    sudo apt-get install $APT_FLAGS "${APT_PACKAGES[@]}" >/dev/null
-    log_success "Required packages installed"
+    for pkg in "${APT_PACKAGES[@]}"; do
+        if dpkg -s "$pkg" &>/dev/null; then
+            continue
+        fi
+        if apt-cache show "$pkg" &>/dev/null; then
+            sudo apt-get install $APT_FLAGS "$pkg" >/dev/null || log_warn "Failed to install $pkg via apt"
+        else
+            log_warn "$pkg is not available in current apt repositories — skipping"
+        fi
+    done
+
+    # Ensure 'bat' symlink exists for tools expecting bat instead of batcat
+    if command -v batcat &>/dev/null && ! command -v bat &>/dev/null; then
+        mkdir -p "$HOME/.local/bin"
+        ln -sf "$(command -v batcat)" "$HOME/.local/bin/bat"
+    fi
+
+    log_success "Package installation step complete"
 }
 
 install_starship() {
@@ -177,9 +198,7 @@ handle_local_directory() {
 
 setup_starship_prompt() {
     log_step "Configuring fish shell prompt..."
-    mkdir -p "$(dirname "$FISH_CONFIG")"
-    grep -q "starship init fish" "$FISH_CONFIG" 2>/dev/null || \
-    echo 'starship init fish | source' >> "$FISH_CONFIG"
+    # Starship prompt is autoloaded cleanly via ~/.config/fish/conf.d/starship.fish
     log_success "Fish prompt configured"
 }
 

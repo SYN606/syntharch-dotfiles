@@ -7,31 +7,42 @@ set -g PY_VENV_NAME ".venv"
 
 # Create virtual environment
 function mkvenv --description "Create Python virtual environment"
-    if test -d $PY_VENV_NAME
-        echo "Virtual environment '$PY_VENV_NAME' already exists."
+    set -l env_name $PY_VENV_NAME
+    test (count $argv) -ge 1; and set env_name $argv[1]
+
+    if test -d $env_name
+        echo "Virtual environment '$env_name' already exists."
         return 1
     end
 
     if type -q uv
         echo "Creating venv using uv..."
-        uv venv $PY_VENV_NAME; or return 1
+        uv venv $env_name; or return 1
     else
-        if not type -q python
-            echo "Python not found."
+        set -l py_bin ""
+        if type -q python3
+            set py_bin python3
+        else if type -q python
+            set py_bin python
+        else
+            echo "Neither python3 nor python was found. Install with: sudo apt install python3 python3-venv"
             return 1
         end
 
-        echo "Creating venv using python..."
-        python -m venv $PY_VENV_NAME; or return 1
+        echo "Creating venv using $py_bin..."
+        $py_bin -m venv $env_name; or return 1
     end
 
-    echo "Virtual environment '$PY_VENV_NAME' created."
+    echo "Virtual environment '$env_name' created."
 end
 
 
 # Activate virtual environment
 function acvt --description "Activate Python virtual environment"
-    set -l activate_file "$PY_VENV_NAME/bin/activate.fish"
+    set -l env_name $PY_VENV_NAME
+    test (count $argv) -ge 1; and set env_name $argv[1]
+
+    set -l activate_file "$env_name/bin/activate.fish"
 
     if not test -f $activate_file
         echo "Activation script not found: $activate_file"
@@ -40,7 +51,7 @@ function acvt --description "Activate Python virtual environment"
     end
 
     source $activate_file
-    echo "Activated virtual environment '$PY_VENV_NAME'."
+    echo "Activated virtual environment '$env_name'."
 end
 
 

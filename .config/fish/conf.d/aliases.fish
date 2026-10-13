@@ -6,24 +6,35 @@ alias ...="cd ../.."
 alias ....="cd ../../.."
 
 # =========================
-# File Listing (eza)
+# File Listing (eza fallback)
 # =========================
-alias ls="eza -al --group-directories-first --icons"
-alias ld="eza -D --group-directories-first --icons"
-alias ll="eza -l --group-directories-first --icons"
-alias l.="eza -ald --group-directories-first --icons .*"
+if command -v eza >/dev/null 2>&1
+    alias ls="eza -al --group-directories-first --icons"
+    alias ld="eza -D --group-directories-first --icons"
+    alias ll="eza -l --group-directories-first --icons"
+    alias l.="eza -ald --group-directories-first --icons .*"
+end
 
 # =========================
-# File Viewing
+# File Viewing (bat/batcat)
 # =========================
-alias cat="batcat --style=header,snip,changes"
-alias bat="batcat"
+if command -v batcat >/dev/null 2>&1
+    alias cat="batcat --style=header,snip,changes"
+    alias bat="batcat"
+else if command -v bat >/dev/null 2>&1
+    alias cat="bat --style=header,snip,changes"
+end
 
 # =========================
 # Utilities
 # =========================
-alias grep="ugrep --color=always"
-alias hw="hwinfo --short"
+if command -v ugrep >/dev/null 2>&1
+    alias grep="ugrep --color=always"
+end
+
+if command -v hwinfo >/dev/null 2>&1
+    alias hw="hwinfo --short"
+end
 
 # =========================
 # Package Management (APT)
@@ -39,13 +50,16 @@ alias search="apt search"
 # =========================
 alias psmem="ps auxf | sort -nr -k 4"
 alias psmem10="ps auxf | sort -nr -k 4 | head -10"
-alias btop="btop --force-utf"
+
+if command -v btop >/dev/null 2>&1
+    alias btop="btop --force-utf"
+end
 
 # =========================
 # Large Installed Packages (Fish-safe function)
 # =========================
-function big
-    dpkg-query -Wf='${Installed-Size}\t${Package}\n' \
+function big --description "List largest installed APT packages"
+    dpkg-query -Wf='${Installed-Size}\t${Package}\n' 2>/dev/null \
     | sort -n \
     | awk '{ printf "%.1fM\t%s\n", $1/1024, $2 }' \
     | nl
@@ -57,6 +71,6 @@ end
 alias wget="wget -c"
 alias cls="clear"
 
-function cls-hist
+function cls-hist --description "Clear fish command history"
     history clear
 end

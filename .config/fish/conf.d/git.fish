@@ -8,12 +8,34 @@ function __git_require_repo
     end
 end
 
-# Add all changes and commit with message
-function gcommit --description "Commit all changes with a message"
+# Commit staged changes or prompt to stage all
+function gcommit --description "Commit changes with a message"
     test (count $argv) -gt 0; or begin
         echo "Usage: gcommit <message>"
         return 1
     end
+    __git_require_repo; or return 1
+
+    if git diff --cached --quiet
+        read -l -P "No staged changes detected. Stage all tracked/untracked changes with 'git add .'? (y/N): " confirm
+        if test (string lower "$confirm") = y
+            git add .; or return 1
+        else
+            echo "Commit aborted: no staged changes."
+            return 1
+        end
+    end
+
+    git commit -m (string join " " $argv)
+end
+
+# Shortcut: Add all changes and commit with message
+function gca --description "Stage all changes and commit with message"
+    test (count $argv) -gt 0; or begin
+        echo "Usage: gca <message>"
+        return 1
+    end
+    __git_require_repo; or return 1
 
     git add .; or return 1
     git commit -m (string join " " $argv)
@@ -248,7 +270,10 @@ end
 
 # Show help for git helpers
 function ghelp --description "Show git helper commands"
-    for fn in (functions | grep '^g')
-        printf "%-18s %s\n" $fn (functions --details $fn | head -1)
+    echo "Git helper commands:"
+    set -l funcs gcommit gca gst glg guncommit gundo gcleanup gprev gfilelog gshowdiff gpush gpushf gpull gmerge gmerge_abort gconflicts gresolve gfetch gbranch gbranches gstash gstash_pop gstash_list gclone gignore gcheckout ginit gremote gtag gclean
+    for fn in $funcs
+        set -l desc (functions -D -v $fn | tail -n 1)
+        printf "  %-15s %s\n" $fn "$desc"
     end
 end
