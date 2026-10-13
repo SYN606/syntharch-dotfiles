@@ -15,5 +15,9 @@ else
     set -gx MANPAGER less
 end
 
-# User-local binaries
+# User-local binaries (uv, pip, local tools)
 fish_add_path ~/.local/bin
+
+# Bun environment
+set -gx BUN_INSTALL "$HOME/.bun"
+fish_add_path "$HOME/.bun/bin"

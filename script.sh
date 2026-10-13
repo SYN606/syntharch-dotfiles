@@ -159,13 +159,40 @@ install_uv() {
     fi
     log_step "Installing uv..."
     curl -LsSf https://astral.sh/uv/install.sh -o /tmp/uv-install.sh
-    bash /tmp/uv-install.sh >/dev/null 2>&1
+    bash /tmp/uv-install.sh >/dev/null 2>&1 || {
+        log_warn "Failed to install uv"
+        rm -f /tmp/uv-install.sh
+        return
+    }
     rm -f /tmp/uv-install.sh
     if ! echo "$PATH" | grep -q "$HOME/.local/bin"; then
         echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.profile"
         log_warn "~/.local/bin added to PATH (restart shell required)"
     fi
     log_success "uv installed"
+}
+
+install_bun() {
+    if command -v bun &>/dev/null; then
+        log_warn "bun already installed"
+        return
+    fi
+    log_step "Installing bun..."
+    curl -fsSL https://bun.sh/install -o /tmp/bun-install.sh
+    bash /tmp/bun-install.sh >/dev/null 2>&1 || {
+        log_warn "Failed to install bun"
+        rm -f /tmp/bun-install.sh
+        return
+    }
+    rm -f /tmp/bun-install.sh
+
+    # Symlink bun into ~/.local/bin for convenient PATH discovery
+    if [[ -f "$HOME/.bun/bin/bun" && ! -e "$HOME/.local/bin/bun" ]]; then
+        mkdir -p "$HOME/.local/bin"
+        ln -sf "$HOME/.bun/bin/bun" "$HOME/.local/bin/bun"
+    fi
+
+    log_success "bun installed"
 }
 
 install_nvim_config() {
@@ -212,6 +239,7 @@ main() {
     install_packages
     install_starship
     install_uv
+    install_bun
     install_nvim_config
     sync_configs
     handle_local_directory

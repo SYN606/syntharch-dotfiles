@@ -66,6 +66,16 @@ function big --description "List largest installed APT packages"
 end
 
 # =========================
+# JavaScript / TypeScript (Bun)
+# =========================
+if command -v bun >/dev/null 2>&1
+    alias b="bun"
+    alias bx="bunx"
+    alias bdev="bun run dev"
+    alias btest="bun test"
+end
+
+# =========================
 # Misc
 # =========================
 alias wget="wget -c"

@@ -18,6 +18,7 @@ This repository contains configuration files (dotfiles) and a setup script tailo
 
 - ⚡ Fast Fish Shell setup
 - 🧠 Neovim (NvChad) as IDE
+- 🚀 Modern runtimes & package managers (`uv` for Python, `bun` for JS/TS)
 - 🧰 TUI tools like `btop`, `eza`, `bat`, `ugrep`
 - 🕵️ Security-friendly packages
 - 🎯 Clean scripting with modular prompts
