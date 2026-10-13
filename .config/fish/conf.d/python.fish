@@ -34,7 +34,8 @@ end
 
 # Initialize Python project using uv
 function initproj --description "Initialize Python project"
-    set -l project_name (count $argv); and set project_name $argv[1]; or set project_name (basename (pwd))
+    set -l project_name (basename (pwd))
+    test (count $argv) -ge 1; and set project_name $argv[1]
 
     type -q uv; or begin
         echo "uv not found. Project initialization skipped."
@@ -82,7 +83,8 @@ end
 
 # Export requirements.txt
 function exportreq --description "Export requirements"
-    set -l file (count $argv); and set file $argv[1]; or set file requirements.txt
+    set -l file requirements.txt
+    test (count $argv) -ge 1; and set file $argv[1]
 
     if not set -q VIRTUAL_ENV
         test -f .venv/bin/activate.fish; and source .venv/bin/activate.fish
@@ -104,7 +106,8 @@ end
 
 # Remove virtual environment
 function rmvenv --description "Remove Python virtualenv"
-    set -l env_name (count $argv); and set env_name $argv[1]; or set env_name .venv
+    set -l env_name .venv
+    test (count $argv) -ge 1; and set env_name $argv[1]
 
     test -d $env_name; or begin
         echo "Virtual environment '$env_name' does not exist."

@@ -37,17 +37,17 @@ Usage
 
 1. **Clone the Repository**:
 
-    git clone <https://github.com/SYN606/dotfiles.git>
+    git clone https://github.com/SYN606/syntharch-dotfiles.git
 
-3. **Navigate to the Directory**:
+2. **Navigate to the Directory**:
 
-    cd dotfiles
+    cd syntharch-dotfiles
 
-5. **Make the Script Executable**:
+3. **Make the Script Executable**:
 
     chmod +x script.sh
 
-7. **Run the Script**:
+4. **Run the Script**:
 
     bash script.sh
 

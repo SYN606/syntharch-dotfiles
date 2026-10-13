@@ -49,6 +49,10 @@ end
 
 # Show detected GPUs
 function gpu_detect --description "Detect GPUs via lspci"
+    command -v lspci >/dev/null 2>&1; or begin
+        echo "lspci not installed. Install pciutils with: sudo pacman -S pciutils"
+        return 1
+    end
     lspci | grep -i "vga\|3d\|display"
 end
 

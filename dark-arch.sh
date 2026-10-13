@@ -60,7 +60,11 @@ if ! pacman -Sgq blackarch &>/dev/null; then
     curl -fsSLO https://blackarch.org/strap.sh
     
     info "Verifying strap.sh SHA1 checksum..."
-    echo "00688950aaf5e5804d2abebb8d3d3ea1d28525ed  strap.sh" | sha1sum -c -
+    EXPECTED_SHA1="$(curl -fsSL https://blackarch.org/downloads.html 2>/dev/null | grep -A 2 -i "Verify the SHA1 sum" | grep -oE '[a-f0-9]{40}' | head -n 1 || true)"
+    if [[ -z "$EXPECTED_SHA1" ]]; then
+        EXPECTED_SHA1="d338a4bb95d9e09f97508da68ac9e17d963b85f6"
+    fi
+    echo "$EXPECTED_SHA1  strap.sh" | sha1sum -c -
     
     chmod +x strap.sh
     sudo ./strap.sh

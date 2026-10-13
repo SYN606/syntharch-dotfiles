@@ -1,12 +1,20 @@
 # System diagnostics helpers
 function jctl --description "Show recent journalctl errors"
-    set -l lines (or $argv[1] 50)
+    set -l lines 50
+    test (count $argv) -gt 0; and set lines $argv[1]
     journalctl -p 3 -xb -n $lines
 end
 
 # Update GRUB configuration
 function grubup --description "Update GRUB config"
-    sudo update-grub
+    if command -v update-grub >/dev/null 2>&1
+        sudo update-grub
+    else if test -d /boot/grub
+        sudo grub-mkconfig -o /boot/grub/grub.cfg
+    else
+        echo "GRUB directory (/boot/grub) not found or GRUB is not used."
+        return 1
+    end
 end
 
 # Remove pacman database lock safely
@@ -21,26 +29,35 @@ end
 
 # List recently installed packages
 function rip --description "Recently installed packages"
-    set -l count (or $argv[1] 200)
+    set -l count 200
+    test (count $argv) -gt 0; and set count $argv[1]
+    if not command -v expac >/dev/null 2>&1
+        echo "expac is not installed. Install it with: sudo pacman -S expac"
+        return 1
+    end
     expac --timefmt="%Y-%m-%d %T" "%l\t%n %v" \
         | sort -k1,1 | tail -n $count | nl
 end
 
-# Clear pacman cache interactively
-function cls-cache --description "Clear pacman cache"
-    read -l -P "Clear all cached packages? (y/N) " confirm
-    test "$confirm" = y; or return
-    yes | sudo pacman -Scc
+# Clear pacman cache safely
+function cls-cache --description "Clear pacman cache safely"
+    if command -v paccache >/dev/null 2>&1
+        echo "Cleaning uninstalled package cache (keeping last 2 versions)..."
+        sudo paccache -r
+        sudo paccache -ruk0
+    else
+        read -l -P "Clear unused cached packages with 'pacman -Sc'? (y/N): " confirm
+        test (string lower "$confirm") = y; or return
+        sudo pacman -Sc
+    end
 end
 
 # Remove orphaned packages
 function orphans --description "Remove orphaned packages"
-    set -l ops (pacman -Qdtq)
-    if test -n "$ops"
-        echo "Removing orphan packages:"
-        echo $ops
+    set -l ops (pacman -Qdtq 2>/dev/null)
+    if test (count $ops) -gt 0
+        echo "Removing orphaned packages: $ops"
         sudo pacman -Rns $ops
-        sudo pacman -Sc
     else
         echo "No orphaned packages found."
     end
@@ -48,7 +65,13 @@ end
 
 # Update pacman mirrorlist using reflector
 function mirrors --description "Update pacman mirrorlist"
-    sudo reflector --verbose --country India \
+    set -l country_opt
+    if test (count $argv) -gt 0
+        set country_opt --country $argv[1]
+    end
+    echo "Updating pacman mirrorlist using reflector..."
+    sudo reflector --verbose $country_opt \
+        --protocol https \
         --sort rate -l 20 \
         --save /etc/pacman.d/mirrorlist
 end

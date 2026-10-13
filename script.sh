@@ -42,11 +42,11 @@ echo -e "${BLUE}================================================================
 OFFICIAL_PACKAGES=(
     fish eza bat fastfetch expac ugrep btop hwinfo reflector
     tar wget p7zip starship ttf-firacode-nerd neovim uv
+    fzf pacman-contrib pciutils rsync git curl
 )
 
 NVIM_CONFIG_REPO="https://github.com/NvChad/starter"
 NVIM_CONFIG_DIR="$HOME/.config/nvim"
-FISH_CONFIG="$HOME/.config/fish/config.fish"
 
 # ========== FUNCTIONS ==========
 
@@ -71,7 +71,7 @@ install_packages() {
     echo -e "${BLUE}Installing official packages...${RESET}"
     for pkg in "${OFFICIAL_PACKAGES[@]}"; do
         if ! pacman -Q "$pkg" &>/dev/null; then
-            sudo pacman -S --noconfirm "$pkg"
+            sudo pacman -S --noconfirm --needed "$pkg"
         else
             echo -e "${GREEN}$pkg already installed.${RESET}"
         fi
@@ -131,38 +131,46 @@ enable_chaotic_aur() {
     echo -e "${GREEN}Chaotic AUR enabled successfully.${RESET}"
 }
 
-fish_remove_block() {
-    local marker="$1"
-    sed -i "/# BEGIN SYN606-$marker/,/# END SYN606-$marker/d" "$FISH_CONFIG" 2>/dev/null || true
+sync_configs() {
+    if [[ -d "$SCRIPT_DIR/.config" ]]; then
+        echo -e "${BLUE}Syncing configuration files to ~/.config...${RESET}"
+        mkdir -p "$HOME/.config"
+        rsync -av "$SCRIPT_DIR/.config/" "$HOME/.config/"
+    fi
 }
 
 handle_git_config() {
-    read -p "$(echo -e "${BLUE}Enable Git Fish config? (y/n): ${RESET}")" choice
-    [[ "$choice" =~ ^[yY] ]] || fish_remove_block "GIT"
+    read -rp "$(echo -e "${BLUE}Enable Git Fish helpers? (y/n): ${RESET}")" choice
+    if [[ ! "$choice" =~ ^[yY] ]]; then
+        echo -e "${YELLOW}Disabling Git fish helpers...${RESET}"
+        rm -f "$HOME/.config/fish/conf.d/git.fish"
+    fi
 }
 
 handle_gpu_config() {
-    read -p "$(echo -e "${BLUE}Enable GPU Fish config? (y/n): ${RESET}")" choice
-    [[ "$choice" =~ ^[yY] ]] || fish_remove_block "GPU"
+    read -rp "$(echo -e "${BLUE}Enable GPU Fish helpers? (y/n): ${RESET}")" choice
+    if [[ ! "$choice" =~ ^[yY] ]]; then
+        echo -e "${YELLOW}Disabling GPU fish helpers...${RESET}"
+        rm -f "$HOME/.config/fish/conf.d/gpu.fish"
+    fi
 }
 
 handle_local_directory() {
     [[ ! -d "$SCRIPT_DIR/.local" ]] && return
-    read -p "$(echo -e "${BLUE}Using KDE (.local sync)? (y/n): ${RESET}")" choice
+    read -rp "$(echo -e "${BLUE}Using KDE (Konsole profiles sync)? (y/n): ${RESET}")" choice
     if [[ "$choice" =~ ^[yY] ]]; then
+        echo -e "${BLUE}Syncing KDE Konsole profiles to ~/.local...${RESET}"
+        mkdir -p "$HOME/.local"
         rsync -av "$SCRIPT_DIR/.local/" "$HOME/.local/"
     else
-        rm -rf "$SCRIPT_DIR/.local" "$SCRIPT_DIR/.config/konsolerc"
+        echo -e "${YELLOW}Skipping KDE / Konsole profile sync.${RESET}"
+        rm -f "$HOME/.config/konsolerc"
     fi
 }
 
-sync_configs() {
-    [[ -d "$SCRIPT_DIR/.config" ]] && rsync -av "$SCRIPT_DIR/.config/" "$HOME/.config/"
-}
-
 enable_starship_prompt() {
-    grep -q "starship init fish" "$FISH_CONFIG" 2>/dev/null || \
-    echo 'starship init fish | source' >> "$FISH_CONFIG"
+    # Starship is autoloaded via ~/.config/fish/conf.d/starship.fish
+    echo -e "${GREEN}Starship prompt configured.${RESET}"
 }
 
 install_pentest_tools() {
@@ -172,7 +180,7 @@ install_pentest_tools() {
         return
     }
     
-    read -p "Install pentesting tools? (y/n): " choice
+    read -rp "$(echo -e "${BLUE}Install pentesting tools (BlackArch)? (y/n): ${RESET}")" choice
     [[ "$choice" =~ ^[yY] ]] || return
     chmod +x "$tool"
     "$tool"
@@ -186,14 +194,14 @@ main() {
     install_packages
     install_nvim_config
     enable_chaotic_aur
+    sync_configs
     handle_git_config
     handle_gpu_config
     handle_local_directory
-    sync_configs
     enable_starship_prompt
     install_pentest_tools
     
-    echo -e "\n${GREEN}Setup complete. Run 'nvim' to finish Neovim setup.${RESET}"
+    echo -e "\n${GREEN}Setup complete. Launch 'fish' to enjoy your environment.${RESET}"
     echo -e "${CYAN}Log saved to: $LOG_FILE${RESET}"
 }
 

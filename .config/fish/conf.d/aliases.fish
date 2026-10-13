@@ -20,8 +20,17 @@ alias hw='hwinfo --short'
 alias update='sudo pacman -Syu'
 alias getpkg='sudo pacman -S --needed'
 alias rmpkg='sudo pacman -Rns'
-alias search='yay -Ss'
-alias aurget='yay -S'
+
+if command -v yay >/dev/null 2>&1
+    alias search='yay -Ss'
+    alias aurget='yay -S'
+else if command -v paru >/dev/null 2>&1
+    alias search='paru -Ss'
+    alias aurget='paru -S'
+else
+    alias search='pacman -Ss'
+    alias aurget='sudo pacman -S'
+end
 
 # Monitoring
 alias psmem='ps auxf | sort -nr -k 4'
