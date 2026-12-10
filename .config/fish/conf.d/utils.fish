@@ -13,7 +13,7 @@ end
 
 # Update GRUB configuration
 function grubup --description "Update GRUB config"
-    if command -v update-grub >/dev/null 2>&1
+    if type -q update-grub
         sudo update-grub
     else if test -d /boot/grub
         sudo grub-mkconfig -o /boot/grub/grub.cfg
@@ -26,12 +26,12 @@ end
 
 # Fix dpkg lock issues safely
 function fixapt --description "Fix APT/dpkg lock safely"
-    if command -v pgrep >/dev/null 2>&1; and pgrep -fa "apt|dpkg|unattended-upgrade" >/dev/null 2>&1
+    if type -q pgrep; and pgrep -fa "apt|dpkg|unattended-upgrade" >/dev/null 2>&1
         echo "APT or dpkg is currently running. Wait before fixing."
         return 1
     end
 
-    if command -v fuser >/dev/null 2>&1
+    if type -q fuser
         if fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1; or fuser /var/lib/dpkg/lock >/dev/null 2>&1
             echo "Lock file is still in use."
             return 1

@@ -64,7 +64,7 @@ function gcleanup --description "Delete local branches removed from remote"
     __git_require_repo; or return 1
     git fetch --all --prune; or return 1
 
-    set -l gone (git branch -vv | grep ': gone]' | awk '{print $1}')
+    set -l gone (git branch -vv | command grep ': gone]' | awk '{print $1}')
     test (count $gone) -gt 0; or begin
         echo "No branches to clean."
         return 0
@@ -87,6 +87,7 @@ function gfilelog --description "Show commit history for a file"
         echo "Usage: gfilelog <file>"
         return 1
     end
+    __git_require_repo; or return 1
 
     test -f $argv[1]; or begin
         echo "File not found: $argv[1]"
@@ -103,6 +104,7 @@ function gshowdiff --description "Show files changed in a commit"
         echo "Usage: gshowdiff <commit>"
         return 1
     end
+    __git_require_repo; or return 1
 
     git diff-tree --no-commit-id --name-status -r $argv[1]
 end
@@ -111,6 +113,10 @@ end
 function gpush --description "Push current branch"
     __git_require_repo; or return 1
     set -l branch (git branch --show-current)
+    test -n "$branch"; or begin
+        echo "Detached HEAD: specify a branch."
+        return 1
+    end
     git push origin $branch
 end
 
@@ -118,17 +124,25 @@ end
 function gpushf --description "Force push current branch"
     __git_require_repo; or return 1
     set -l branch (git branch --show-current)
+    test -n "$branch"; or begin
+        echo "Detached HEAD: specify a branch."
+        return 1
+    end
 
     read -l -P "Force push '$branch'? (yes/no): " confirm
     test "$confirm" = yes; or return 1
 
-    git push --force origin $branch
+    git push --force-with-lease origin $branch
 end
 
 # Pull with rebase
 function gpull --description "Pull with rebase"
     __git_require_repo; or return 1
     set -l branch (git branch --show-current)
+    test -n "$branch"; or begin
+        echo "Detached HEAD: cannot pull current branch."
+        return 1
+    end
     git pull --rebase origin $branch
 end
 
@@ -138,23 +152,27 @@ function gmerge --description "Merge a branch"
         echo "Usage: gmerge <branch>"
         return 1
     end
+    __git_require_repo; or return 1
 
     git merge $argv[1]
 end
 
 # Abort merge
 function gmerge_abort --description "Abort merge"
+    __git_require_repo; or return 1
     git merge --abort
 end
 
 # Show unresolved merge conflicts
 function gconflicts --description "List merge conflicts"
+    __git_require_repo; or return 1
     set -l conflicts (git diff --name-only --diff-filter=U)
     test (count $conflicts) -gt 0; and printf "%s\n" $conflicts
 end
 
 # Add and commit resolved conflicts
 function gresolve --description "Commit resolved merge conflicts"
+    __git_require_repo; or return 1
     set -l conflicts (git diff --name-only --diff-filter=U)
     test (count $conflicts) -eq 0; or begin
         echo "Unresolved conflicts remain."
@@ -170,16 +188,19 @@ end
 
 # Fetch all remotes
 function gfetch --description "Fetch all remotes"
+    __git_require_repo; or return 1
     git fetch --all --prune
 end
 
 # Show current branch
 function gbranch --description "Show current branch"
+    __git_require_repo; or return 1
     git branch --show-current
 end
 
 # List branches sorted by last commit
 function gbranches --description "List branches by recent activity"
+    __git_require_repo; or return 1
     git branch --sort=-committerdate
 end
 
@@ -189,17 +210,20 @@ function gstash --description "Create a stash with message"
         echo "Usage: gstash <message>"
         return 1
     end
+    __git_require_repo; or return 1
 
     git stash push -m (string join " " $argv)
 end
 
 # Apply latest stash
 function gstash_pop --description "Apply latest stash"
+    __git_require_repo; or return 1
     git stash pop
 end
 
 # List stashes
 function gstash_list --description "List stashes"
+    __git_require_repo; or return 1
     git stash list
 end
 
@@ -220,20 +244,27 @@ function gignore --description "Generate .gitignore"
         return 1
     end
 
-    curl -s "https://www.toptal.com/developers/gitignore/api/"(string join ',' $argv) >.gitignore
+    curl -fsSL "https://www.toptal.com/developers/gitignore/api/"(string join ',' $argv) >.gitignore
 end
 
 # Interactive branch checkout using fzf
 function gcheckout --description "Checkout branch with fzf"
-    command -v fzf >/dev/null; or begin
+    type -q fzf; or begin
         echo "fzf not installed."
         return 1
     end
+    __git_require_repo; or return 1
 
-    git fetch --all --prune
-    set -l branch (git branch -a | sed 's/^[* ] //' | fzf)
+    git fetch --all --prune; or return 1
+    set -l branch (
+        git branch -a --format='%(refname:short)' \
+        | string match -v '*HEAD*' \
+        | string replace -r '^origin/' '' \
+        | sort -u \
+        | fzf
+    )
     test -n "$branch"; or return 1
-    git checkout (string replace -r '^remotes/origin/' '' $branch)
+    git switch $branch
 end
 
 # Initialize new repository
@@ -243,6 +274,7 @@ end
 
 # Show remotes
 function gremote --description "Show git remotes"
+    __git_require_repo; or return 1
     git remote -v
 end
 
@@ -252,12 +284,14 @@ function gtag --description "Create git tag"
         echo "Usage: gtag <name> [message]"
         return 1
     end
+    __git_require_repo; or return 1
 
     test (count $argv) -eq 2; and git tag -a $argv[1] -m $argv[2]; or git tag $argv[1]
 end
 
 # Undo last N commits
 function gundo --description "Undo last N commits"
+    __git_require_repo; or return 1
     set -l n 1
     test (count $argv) -eq 1; and set n $argv[1]
     git reset --soft HEAD~$n
@@ -265,6 +299,7 @@ end
 
 # Remove untracked files
 function gclean --description "Remove untracked files"
+    __git_require_repo; or return 1
     git clean -fd
 end
 
@@ -273,7 +308,7 @@ function ghelp --description "Show git helper commands"
     echo "Git helper commands:"
     set -l funcs gcommit gca gst glg guncommit gundo gcleanup gprev gfilelog gshowdiff gpush gpushf gpull gmerge gmerge_abort gconflicts gresolve gfetch gbranch gbranches gstash gstash_pop gstash_list gclone gignore gcheckout ginit gremote gtag gclean
     for fn in $funcs
-        set -l desc (functions -D -v $fn | tail -n 1)
+        set -l desc (functions -D -v $fn)[-1]
         printf "  %-15s %s\n" $fn "$desc"
     end
 end

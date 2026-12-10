@@ -86,7 +86,11 @@ function installpkg --description "Install Python package(s)"
     end
 
     if type -q uv
-        uv add $argv; or return 1
+        if test -f pyproject.toml
+            uv add $argv; or return 1
+        else
+            uv pip install $argv; or return 1
+        end
     else
         pip install $argv; or return 1
     end
@@ -103,7 +107,11 @@ function removepkg --description "Remove Python package(s)"
     end
 
     if type -q uv
-        uv remove $argv; or return 1
+        if test -f pyproject.toml
+            uv remove $argv; or return 1
+        else
+            uv pip uninstall $argv; or return 1
+        end
     else
         pip uninstall -y $argv; or return 1
     end
@@ -127,9 +135,9 @@ function exportreq --description "Export requirements.txt"
     end
 
     if type -q uv
-        uv pip freeze > $outfile; or return 1
+        uv pip freeze >$outfile; or return 1
     else
-        pip freeze > $outfile; or return 1
+        pip freeze >$outfile; or return 1
     end
 
     echo "Requirements exported to '$outfile'."

@@ -1,7 +1,7 @@
 # SYNTHARCH - dotfiles
 
 ![GitHub last commit](https://img.shields.io/github/last-commit/SYN606/dotfiles/ubuntu?style=for-the-badge)
-![Ubuntu](https://img.shields.io/badge/Ubuntu-LTS-orange?style=for-the-badge&logo=ubuntu&logoColor=white)
+![Ubuntu](https://img.shields.io/badge/Ubuntu-20.04%2B%20%7C%20LTS-orange?style=for-the-badge&logo=ubuntu&logoColor=white)
 ![Fish Shell](https://img.shields.io/badge/shell-fish-blue?style=for-the-badge&logo=fish)
 ![ShellCheck](https://img.shields.io/badge/lint-shellcheck-brightgreen?style=for-the-badge&logo=gnu-bash)
 ![Neovim Config](https://img.shields.io/badge/Neovim-NvChad-blueviolet?style=for-the-badge&logo=neovim&logoColor=green)
@@ -14,7 +14,7 @@
 
 ---
 
-This repository contains configuration files (dotfiles) and a setup script tailored for a powerful and lightweight Ubuntu and Ubuntu-based Linux environment. Whether you're building a system for **pentesting**, **development**, or **daily use**, SynthArch gets you up and running fast with:
+This repository contains configuration files (dotfiles) and a setup script tailored for a powerful and lightweight Ubuntu (20.04, 22.04, 24.04, and newer) and Debian Linux environment. Whether you're building a system for **pentesting**, **development**, or **daily use**, SynthArch gets you up and running fast with:
 
 - ⚡ Fast Fish Shell setup
 - 🧠 Neovim (NvChad) as IDE
@@ -47,6 +47,11 @@ Usage
 4. **Run the Script**:
 
     bash script.sh
+
+   Optional flags:
+   - `-y`, `--yes` — Non-interactive mode (accept defaults, skip prompts)
+   - `--skip-update` — Skip `apt-get update` and `apt-get upgrade`
+   - `-h`, `--help` — Show usage information
 
 Customization
 -------------
