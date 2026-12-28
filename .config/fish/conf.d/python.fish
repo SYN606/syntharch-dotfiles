@@ -1,5 +1,5 @@
 # --------------------------------
-# Python virtual environment helpers (Fish + Ubuntu)
+# Python virtual environment helpers (Fish + Fedora/RHEL)
 # Uses uv if available, otherwise falls back to pip
 # --------------------------------
 
@@ -25,7 +25,7 @@ function mkvenv --description "Create Python virtual environment"
         else if type -q python
             set py_bin python
         else
-            echo "Neither python3 nor python was found. Install with: sudo apt install python3 python3-venv"
+            echo "Neither python3 nor python was found. Install with: sudo dnf install python3"
             return 1
         end
 

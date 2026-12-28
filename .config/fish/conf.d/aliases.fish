@@ -37,13 +37,13 @@ if type -q hwinfo
 end
 
 # =========================
-# Package Management (APT)
+# Package Management (DNF)
 # =========================
-alias update="sudo apt update; and sudo apt upgrade -y"
-alias getpkg="sudo apt install"
-alias rmpkg="sudo apt remove --purge"
-alias autoremove="sudo apt autoremove -y"
-alias search="apt search"
+alias update="sudo dnf upgrade --refresh -y"
+alias getpkg="sudo dnf install"
+alias rmpkg="sudo dnf remove"
+alias autoremove="sudo dnf autoremove -y"
+alias search="dnf search"
 
 # =========================
 # Monitoring
@@ -58,10 +58,10 @@ end
 # =========================
 # Large Installed Packages
 # =========================
-function big --description "List largest installed APT packages"
-    dpkg-query -Wf='${Installed-Size}\t${Package}\n' 2>/dev/null \
+function big --description "List largest installed RPM packages"
+    rpm -qa --queryformat '%{SIZE}\t%{NAME}\n' 2>/dev/null \
         | sort -n \
-        | awk '{ printf "%.1fM\t%s\n", $1/1024, $2 }' \
+        | awk '{ printf "%.1fM\t%s\n", $1/1048576, $2 }' \
         | nl
 end
 

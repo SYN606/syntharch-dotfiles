@@ -1,6 +1,6 @@
-# Dotfiles management helpers for syntharch-dotfiles (Ubuntu)
+# Dotfiles management helpers for syntharch-dotfiles (Fedora/RHEL)
 
-set -g DOTFILES_BRANCH "ubuntu"
+set -g DOTFILES_BRANCH "RHEL"
 
 # Internal helper to locate dotfiles repo
 function __dotfiles_repo

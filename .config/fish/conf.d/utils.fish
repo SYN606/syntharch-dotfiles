@@ -1,4 +1,4 @@
-# System diagnostics helpers (Ubuntu/Debian)
+# System diagnostics helpers (Fedora/RHEL)
 
 # Show recent journalctl errors
 function jctl --description "Show recent journalctl errors"
@@ -13,39 +13,28 @@ end
 
 # Update GRUB configuration
 function grubup --description "Update GRUB config"
-    if type -q update-grub
-        sudo update-grub
-    else if test -d /boot/grub
+    if type -q grub2-mkconfig; and test -d /boot/grub2
+        sudo grub2-mkconfig -o /boot/grub2/grub.cfg
+    else if type -q grub-mkconfig; and test -d /boot/grub
         sudo grub-mkconfig -o /boot/grub/grub.cfg
     else
-        echo "GRUB directory (/boot/grub) not found or GRUB is not used."
+        echo "GRUB directory (/boot/grub2 or /boot/grub) not found or GRUB is not used."
         return 1
     end
 end
 
 
-# Fix dpkg lock issues safely
-function fixapt --description "Fix APT/dpkg lock safely"
-    if type -q pgrep; and pgrep -fa "apt|dpkg|unattended-upgrade" >/dev/null 2>&1
-        echo "APT or dpkg is currently running. Wait before fixing."
+# Fix DNF/RPM lock or database issues safely
+function fixdnf --description "Fix DNF/RPM cache and database safely"
+    if type -q pgrep; and pgrep -fa "dnf|rpm" >/dev/null 2>&1
+        echo "DNF or RPM is currently running. Wait before fixing."
         return 1
     end
 
-    if type -q fuser
-        if fuser /var/lib/dpkg/lock-frontend >/dev/null 2>&1; or fuser /var/lib/dpkg/lock >/dev/null 2>&1
-            echo "Lock file is still in use."
-            return 1
-        end
-    end
+    sudo dnf clean all
+    sudo rpm --rebuilddb
 
-    sudo rm -f /var/lib/dpkg/lock-frontend
-    sudo rm -f /var/lib/dpkg/lock
-    sudo rm -f /var/lib/apt/lists/lock
-    sudo rm -f /var/cache/apt/archives/lock
-
-    sudo dpkg --configure -a
-
-    echo "APT lock cleared and dpkg configured."
+    echo "DNF cache cleared and RPM database rebuilt."
 end
 
 
@@ -56,15 +45,14 @@ function rip --description "Recently installed packages"
         set count $argv[1]
     end
 
-    zgrep " install " /var/log/dpkg.log* 2>/dev/null \
-        | tail -n $count \
-        | awk '{print $1, $2, $4}' \
+    rpm -qa --last 2>/dev/null \
+        | head -n $count \
         | nl
 end
 
 
-# Clean APT cache interactively
-function cls-cache --description "Clear APT cache"
+# Clean DNF cache interactively
+function cls-cache --description "Clear DNF cache"
     read -l -P "Clear all cached packages? (y/N) " confirm
 
     if test (string lower "$confirm") != y
@@ -72,20 +60,20 @@ function cls-cache --description "Clear APT cache"
         return
     end
 
-    sudo apt clean
-    echo "APT cache cleared."
+    sudo dnf clean all
+    echo "DNF cache cleared."
 end
 
 
 # Remove orphaned packages
 function orphans --description "Remove orphaned packages"
-    sudo apt autoremove
+    sudo dnf autoremove
 end
 
 
-# Update package lists
-function aptup --description "Update APT package lists"
-    sudo apt update
+# Refresh DNF metadata cache
+function dnfup --description "Refresh DNF package metadata"
+    sudo dnf makecache --refresh
 end
 
 

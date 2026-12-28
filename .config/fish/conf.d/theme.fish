@@ -1,4 +1,4 @@
-# SynthArch Theme Colors (Ubuntu)
+# SynthArch Theme Colors (Fedora/RHEL)
 if status is-interactive
     # Core colors
     set -g fish_color_normal f8f8f2

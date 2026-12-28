@@ -1,20 +1,20 @@
 # SYNTHARCH - dotfiles
 
-![GitHub last commit](https://img.shields.io/github/last-commit/SYN606/dotfiles/ubuntu?style=for-the-badge)
-![Ubuntu](https://img.shields.io/badge/Ubuntu-20.04%2B%20%7C%20LTS-orange?style=for-the-badge&logo=ubuntu&logoColor=white)
+![GitHub last commit](https://img.shields.io/github/last-commit/SYN606/syntharch-dotfiles/RHEL?style=for-the-badge)
+![Fedora](https://img.shields.io/badge/Fedora-38%2B%20%7C%20RHEL%209%2B-51A2DA?style=for-the-badge&logo=fedora&logoColor=white)
 ![Fish Shell](https://img.shields.io/badge/shell-fish-blue?style=for-the-badge&logo=fish)
 ![ShellCheck](https://img.shields.io/badge/lint-shellcheck-brightgreen?style=for-the-badge&logo=gnu-bash)
 ![Neovim Config](https://img.shields.io/badge/Neovim-NvChad-blueviolet?style=for-the-badge&logo=neovim&logoColor=green)
 ![Usecase](https://img.shields.io/badge/Usecase-Server%20%26%20Personal-blue?style=for-the-badge&logo=linux&logoColor=white)
 
-⚙️ A modular dotfiles & setup script for Ubuntu & Debian Linux — crafted for both penetration testing and personal use.
+⚙️ A modular dotfiles & setup script for Fedora & Red Hat Enterprise Linux (RHEL, Rocky, AlmaLinux, CentOS Stream) — crafted for both penetration testing and personal use.
 
 ---
 🐟 Note: This setup is for fish shell config so make sure you're comfortable using fish shell.
 
 ---
 
-This repository contains configuration files (dotfiles) and a setup script tailored for a powerful and lightweight Ubuntu (20.04, 22.04, 24.04, and newer) and Debian Linux environment. Whether you're building a system for **pentesting**, **development**, or **daily use**, SynthArch gets you up and running fast with:
+This repository contains configuration files (dotfiles) and a setup script tailored for a powerful and lightweight Fedora and RHEL-based Linux environment. Whether you're building a system for **pentesting**, **development**, or **daily use**, SynthArch gets you up and running fast with:
 
 - ⚡ Fast Fish Shell setup
 - 🧠 Neovim (NvChad) as IDE
@@ -34,7 +34,7 @@ Usage
 
 1. **Clone the Repository**:
 
-    git clone https://github.com/SYN606/syntharch-dotfiles.git -b ubuntu
+    git clone https://github.com/SYN606/syntharch-dotfiles.git -b RHEL
 
 2. **Navigate to the Directory**:
 
@@ -50,7 +50,7 @@ Usage
 
    Optional flags:
    - `-y`, `--yes` — Non-interactive mode (accept defaults, skip prompts)
-   - `--skip-update` — Skip `apt-get update` and `apt-get upgrade`
+   - `--skip-update` — Skip `dnf upgrade --refresh`
    - `-h`, `--help` — Show usage information
 
 Customization
@@ -63,4 +63,4 @@ Contributing
 
 Contributions are welcome! If you have improvements or suggestions, please fork the repository and submit a pull request.
 
-![Credits](https://img.shields.io/badge/Credits-Ubuntu%20%7C%20NvChad%20%7C%20FOSS-orange?logo=ubuntu&logoColor=white&style=flat-square)
+![Credits](https://img.shields.io/badge/Credits-Fedora%20%7C%20NvChad%20%7C%20FOSS-51A2DA?logo=fedora&logoColor=white&style=flat-square)
