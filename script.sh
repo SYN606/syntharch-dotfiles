@@ -159,6 +159,13 @@ version_ge() {
     [[ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -n1)" == "$2" ]]
 }
 
+get_github_latest_tag() {
+    local repo="$1"
+    local effective_url
+    effective_url="$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/${repo}/releases/latest" 2>/dev/null || true)"
+    [[ -n "$effective_url" ]] && basename "$effective_url"
+}
+
 run_remote_installer() {
     local name="$1"
     local url="$2"
@@ -422,6 +429,136 @@ install_neovim_fallback() {
     fi
 }
 
+install_bat_fallback() {
+    if command -v bat &>/dev/null; then
+        log_warn "bat already installed — skipping"
+        return 0
+    fi
+
+    local bat_arch=""
+    case "$ARCH_UNAME" in
+        x86_64)  bat_arch="x86_64-unknown-linux-musl" ;;
+        aarch64) bat_arch="aarch64-unknown-linux-gnu" ;;
+        *)
+            log_warn "Unsupported architecture ($ARCH_UNAME) for bat fallback — skipping"
+            return 0
+            ;;
+    esac
+
+    log_step "Installing bat from GitHub releases..."
+    local tag
+    tag="$(get_github_latest_tag "sharkdp/bat")"
+    if [[ -z "$tag" ]]; then
+        log_warn "Failed to resolve latest bat release tag"
+        return 0
+    fi
+
+    local url="https://github.com/sharkdp/bat/releases/download/${tag}/bat-${tag}-${bat_arch}.tar.gz"
+    local archive="$TMP_DIR/bat.tar.gz"
+    if curl -fsSL "$url" -o "$archive" && tar -xzf "$archive" -C "$TMP_DIR"; then
+        mkdir -p "$HOME/.local/bin"
+        install -m 755 "$TMP_DIR/bat-${tag}-${bat_arch}/bat" "$HOME/.local/bin/bat"
+        log_success "bat installed to ~/.local/bin/bat"
+    else
+        log_warn "Failed to install bat fallback"
+    fi
+}
+
+install_btop_fallback() {
+    if command -v btop &>/dev/null; then
+        log_warn "btop already installed — skipping"
+        return 0
+    fi
+
+    local btop_arch=""
+    case "$ARCH_UNAME" in
+        x86_64)  btop_arch="x86_64-unknown-linux-musl" ;;
+        aarch64) btop_arch="aarch64-unknown-linux-musl" ;;
+        *)
+            log_warn "Unsupported architecture ($ARCH_UNAME) for btop fallback — skipping"
+            return 0
+            ;;
+    esac
+
+    log_step "Installing btop from GitHub releases..."
+    local url="https://github.com/aristocratos/btop/releases/latest/download/btop-${btop_arch}.tbz"
+    local archive="$TMP_DIR/btop.tbz"
+    if curl -fsSL "$url" -o "$archive" && tar -xjf "$archive" -C "$TMP_DIR"; then
+        mkdir -p "$HOME/.local/bin"
+        install -m 755 "$TMP_DIR/btop/bin/btop" "$HOME/.local/bin/btop"
+        log_success "btop installed to ~/.local/bin/btop"
+    else
+        log_warn "Failed to install btop fallback"
+    fi
+}
+
+install_fzf_fallback() {
+    if command -v fzf &>/dev/null; then
+        log_warn "fzf already installed — skipping"
+        return 0
+    fi
+
+    local fzf_arch=""
+    case "$ARCH_UNAME" in
+        x86_64)  fzf_arch="amd64" ;;
+        aarch64) fzf_arch="arm64" ;;
+        *)
+            log_warn "Unsupported architecture ($ARCH_UNAME) for fzf fallback — skipping"
+            return 0
+            ;;
+    esac
+
+    log_step "Installing fzf from GitHub releases..."
+    local tag ver
+    tag="$(get_github_latest_tag "junegunn/fzf")"
+    ver="${tag#v}"
+    if [[ -z "$ver" ]]; then
+        log_warn "Failed to resolve latest fzf release tag"
+        return 0
+    fi
+
+    local url="https://github.com/junegunn/fzf/releases/download/${tag}/fzf-${ver}-linux_${fzf_arch}.tar.gz"
+    local archive="$TMP_DIR/fzf.tar.gz"
+    if curl -fsSL "$url" -o "$archive" && tar -xzf "$archive" -C "$TMP_DIR"; then
+        mkdir -p "$HOME/.local/bin"
+        install -m 755 "$TMP_DIR/fzf" "$HOME/.local/bin/fzf"
+        log_success "fzf installed to ~/.local/bin/fzf"
+    else
+        log_warn "Failed to install fzf fallback"
+    fi
+}
+
+install_firacode_fallback() {
+    if rpm -q fira-code-fonts &>/dev/null || ls "$HOME/.local/share/fonts/FiraCode"/*.ttf &>/dev/null; then
+        log_warn "Fira Code fonts already installed — skipping"
+        return 0
+    fi
+
+    if ! command -v unzip &>/dev/null; then
+        log_warn "unzip not installed — skipping Fira Code font fallback"
+        return 0
+    fi
+
+    log_step "Installing Fira Code fonts from GitHub releases..."
+    local tag
+    tag="$(get_github_latest_tag "tonsky/FiraCode")"
+    if [[ -z "$tag" ]]; then
+        log_warn "Failed to resolve latest FiraCode release tag"
+        return 0
+    fi
+
+    local url="https://github.com/tonsky/FiraCode/releases/download/${tag}/Fira_Code_${tag}.zip"
+    local archive="$TMP_DIR/firacode.zip"
+    if curl -fsSL "$url" -o "$archive" && unzip -q "$archive" "ttf/*" -d "$TMP_DIR/firacode"; then
+        mkdir -p "$HOME/.local/share/fonts/FiraCode"
+        cp -f "$TMP_DIR/firacode/ttf/"*.ttf "$HOME/.local/share/fonts/FiraCode/"
+        command -v fc-cache &>/dev/null && fc-cache -f "$HOME/.local/share/fonts" >/dev/null 2>&1 || true
+        log_success "Fira Code fonts installed to ~/.local/share/fonts/FiraCode"
+    else
+        log_warn "Failed to install Fira Code font fallback"
+    fi
+}
+
 install_starship() {
     run_remote_installer "starship" "https://starship.rs/install.sh" "sh" -y || true
 }
@@ -529,6 +666,10 @@ main() {
     install_eza_fallback
     install_fastfetch_fallback
     install_neovim_fallback
+    install_bat_fallback
+    install_btop_fallback
+    install_fzf_fallback
+    install_firacode_fallback
     install_starship
     install_uv
     install_bun
