@@ -280,8 +280,23 @@ install_packages() {
         # Handle 7zip rename in newer Fedora if p7zip is absent
         if [[ "$pkg" == "p7zip" ]] && ! dnf -q info p7zip &>/dev/null && dnf -q info 7zip &>/dev/null; then
             pkg="7zip"
-        elif [[ "$pkg" == "p7zip-plugins" ]] && ! dnf -q info p7zip-plugins &>/dev/null && rpm -q 7zip &>/dev/null; then
+        elif [[ "$pkg" == "p7zip-plugins" ]] && ! dnf -q info p7zip-plugins &>/dev/null && dnf -q info 7zip &>/dev/null; then
             continue
+        elif [[ "$pkg" == "wget" ]] && ! dnf -q info wget &>/dev/null; then
+            if dnf -q info wget2-wget &>/dev/null; then
+                pkg="wget2-wget"
+            elif dnf -q info wget2 &>/dev/null; then
+                pkg="wget2"
+            fi
+        elif [[ "$pkg" == "util-linux-user" ]]; then
+            command -v chsh &>/dev/null && continue
+            if ! dnf -q info util-linux-user &>/dev/null; then
+                if dnf -q info chsh &>/dev/null; then
+                    pkg="chsh"
+                else
+                    continue
+                fi
+            fi
         fi
 
         if rpm -q "$pkg" &>/dev/null; then
@@ -296,7 +311,9 @@ install_packages() {
     done
 
     if [[ "${#to_install[@]}" -gt 0 ]]; then
-        log_step "Installing ${#to_install[@]} package(s): ${to_install[*]}"
+        local pkg_list
+        pkg_list="$(IFS=' '; echo "${to_install[*]}")"
+        log_step "Installing ${#to_install[@]} package(s): $pkg_list"
         sudo dnf install "${DNF_FLAGS[@]}" "${to_install[@]}" >/dev/null || {
             log_warn "Batch install failed; retrying individually..."
             for pkg in "${to_install[@]}"; do
