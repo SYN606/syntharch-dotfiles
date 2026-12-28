@@ -274,7 +274,7 @@ system_update() {
     fi
 
     log_step "Updating system packages..."
-    sudo dnf upgrade --refresh "${DNF_FLAGS[@]}" >/dev/null
+    sudo dnf upgrade --refresh "${DNF_FLAGS[@]}" >/dev/null 2>&1
     log_success "System updated"
 }
 
@@ -321,10 +321,10 @@ install_packages() {
         local pkg_list
         pkg_list="$(IFS=' '; echo "${to_install[*]}")"
         log_step "Installing ${#to_install[@]} package(s): $pkg_list"
-        sudo dnf install "${DNF_FLAGS[@]}" "${to_install[@]}" >/dev/null || {
+        sudo dnf install "${DNF_FLAGS[@]}" "${to_install[@]}" >/dev/null 2>&1 || {
             log_warn "Batch install failed; retrying individually..."
             for pkg in "${to_install[@]}"; do
-                sudo dnf install "${DNF_FLAGS[@]}" "$pkg" >/dev/null || log_warn "Failed to install $pkg via dnf"
+                sudo dnf install "${DNF_FLAGS[@]}" "$pkg" >/dev/null 2>&1 || log_warn "Failed to install $pkg via dnf"
             done
         }
     else
